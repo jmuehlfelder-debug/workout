@@ -6,6 +6,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#111111">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>Workout Log</title>
 <style>
   body{margin:0;font:16px/1.4 -apple-system,Segoe UI,Roboto,sans-serif;background:#111;color:#eee}
@@ -30,6 +33,9 @@
 (function () {
   var API = 'https://script.google.com/macros/s/AKfycbyR7x1nQdOYwPo-w5YZoNIXMnCSX7XO7MlycruRJyjhvBTo2cLfS6CDceyS-gDnkimI/exec';
   var KEY_LS = 'wl_api_key', UI_LS = 'wl_ui_html';
+
+  // Installable app: offline-capable shell (sw.js).
+  if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }
 
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
@@ -69,6 +75,8 @@
     '<meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">' +
     '<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">' +
+    '<meta name="theme-color" content="#111111"><link rel="manifest" href="manifest.json">' +
+    '<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">' +
     '<title>Workout Log</title><script>' + SHIM + '<\/script>';
 
   function render(ui) {
