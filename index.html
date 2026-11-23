@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#111111">
+<title>Workout Log</title>
+<style>
+  body{margin:0;font:16px/1.4 -apple-system,Segoe UI,Roboto,sans-serif;background:#111;color:#eee}
+  .wrap{max-width:420px;margin:0 auto;padding:40px 20px}
+  h1{font-size:20px;margin:0 0 16px}
+  input{width:100%;box-sizing:border-box;font-size:18px;padding:12px;border-radius:8px;border:1px solid #444;background:#1c1c1c;color:#eee}
+  button{margin-top:12px;width:100%;font-size:18px;padding:12px;border:0;border-radius:8px;background:#2e7d32;color:#fff}
+  .msg{margin-top:12px;color:#ff8a80;min-height:1.4em}
+  .load{text-align:center;padding-top:30vh;color:#999}
+</style>
+</head>
+<body>
+<div id="boot" class="load">Loading…</div>
+<script>
+/*
+ * Workout Log front end (GitHub Pages).
+ * The app UI itself lives in the Apps Script project "Workout Logger" (Index.html) and is
+ * fetched through the JSON API, so the UI is still edited in one place.
+ * This page only: stores the access key, fetches/caches the UI, and provides a
+ * google.script.run stand-in that sends each call to the API.
+ */
+(function () {
+  var API = 'https://script.google.com/macros/s/AKfycbyR7x1nQdOYwPo-w5YZoNIXMnCSX7XO7MlycruRJyjhvBTo2cLfS6CDceyS-gDnkimI/exec';
+  var KEY_LS = 'wl_api_key', UI_LS = 'wl_ui_html';
+
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+
+  // One-time setup link support: .../#k=KEY stores the key, then removes it from the address bar.
+  var m = location.hash.match(/[#&]k=([^&]+)/);
+  if (m) {
+    lsSet(KEY_LS, decodeURIComponent(m[1]).trim());
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+
+  function api(action, args) {
+    return fetch(API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: action, args: args || [], key: lsGet(KEY_LS) || '' })
+    }).then(function (r) {
+      if (!r.ok) throw new Error('Server error ' + r.status);
+      return r.json();
+    }).then(function (j) {
+      if (!j.ok) {
+        if (j.error === 'bad key') { lsSet(KEY_LS, null); lsSet(UI_LS, null); setTimeout(function () { location.reload(); }, 50); }
+        throw new Error(j.error || 'Request failed');
+      }
+      return j.result;
+    });
+  }
+  window.__wlApi = api;
+
+  // Stand-in for google.script.run (same chaining API the app already uses).
+  var SHIM = "(function(){var FN=['getInit','saveSet','deleteSet','saveNote','updateSessionDate','discardSession','getReview','submitSession','listSubmissions','deleteSubmission','previewTemplate','applyTemplate','getTape','saveTape','deleteTape'];" +
+    "function mk(s,f){var o={withSuccessHandler:function(h){return mk(h,f);},withFailureHandler:function(h){return mk(s,h);}};" +
+    "FN.forEach(function(n){o[n]=function(){var a=Array.prototype.slice.call(arguments);window.__wlApi(n,a).then(function(r){if(s)s(r);},function(e){if(f)f(e);});};});return o;}" +
+    "window.google={script:{run:mk(null,null)}};})();";
+
+  var HEAD_ADD =
+    '<meta charset="utf-8">' +
+    '<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">' +
+    '<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">' +
+    '<title>Workout Log</title><script>' + SHIM + '<\/script>';
+
+  function render(ui) {
+    var doc = /<head[^>]*>/i.test(ui) ? ui.replace(/<head[^>]*>/i, function (h) { return h + HEAD_ADD; })
+                                      : '<!DOCTYPE html><html><head>' + HEAD_ADD + '</head><body>' + ui + '</body></html>';
+    document.open(); document.write(doc); document.close();
+  }
+
+  function keyForm(msg) {
+    document.body.innerHTML =
+      '<div class="wrap"><h1>Workout Log</h1><p>Enter your access key (one time on this device).</p>' +
+      '<input id="k" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="xxxx-xxxx-xxxx">' +
+      '<button id="go">Save</button><div class="msg" id="msg">' + (msg || '') + '</div></div>';
+    document.getElementById('go').onclick = function () {
+      var v = document.getElementById('k').value.trim();
+      if (!v) return;
+      lsSet(KEY_LS, v);
+      document.getElementById('msg').textContent = 'Checking…';
+      api('getUi', []).then(function (ui) { lsSet(UI_LS, ui); render(ui); })
+        .catch(function (e) { lsSet(KEY_LS, null); document.getElementById('msg').textContent = e.message === 'bad key' ? 'That key is not right.' : e.message; });
+    };
+  }
+
+  function start() {
+    if (!lsGet(KEY_LS)) { keyForm(); return; }
+    var cached = lsGet(UI_LS);
+    if (cached) {
+      // Show the cached app instantly; refresh the cache in the background for next time.
+      render(cached);
+      setTimeout(function () {
+        api('getUi', []).then(function (ui) { if (ui && ui !== cached) lsSet(UI_LS, ui); }).catch(function () {});
+      }, 3000);
+      return;
+    }
+    api('getUi', []).then(function (ui) { lsSet(UI_LS, ui); render(ui); })
+      .catch(function (e) {
+        if (!lsGet(KEY_LS)) keyForm('That key is not right.');
+        else document.getElementById('boot').textContent = 'Could not load: ' + e.message;
+      });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(start, 0); });
+  else setTimeout(start, 0);
+})();
+</script>
+</body>
+</html>
