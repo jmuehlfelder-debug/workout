@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="John's Training">
+<meta name="theme-color" content="#0E141B">
+<title>John's Training</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0E141B;--card:#17212C;--card2:#1E2A37;--line:#2C3A48;--text:#E8EEF4;--mute:#9AA8B6;--blue:#4CC2FF;--ink:#06202E;--orange:#FF8A3D;--orangebg:#2A1E14;--green:#6FE3A0;--red:#FF7A7A}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;font-size:15px}
+body{padding:env(safe-area-inset-top) 0 0}
+button{font-family:inherit;cursor:pointer;color:inherit}
+a{color:#7FD3FF}
+.wrap{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+header{padding:18px 18px 8px;display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+h1{margin:2px 0 0;font-family:'Barlow Condensed',sans-serif;font-size:32px;font-weight:700;letter-spacing:.3px;line-height:1.05}
+h2{margin:0;font-family:'Barlow Condensed',sans-serif;font-size:24px;font-weight:700}
+.sub{font-size:13px;color:var(--mute)}
+.pill{font-size:12px;padding:6px 10px;border-radius:999px;white-space:nowrap}
+main{flex:1;padding:4px 16px 110px;display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.row{display:flex;align-items:center;gap:12px}
+.grow{flex:1;min-width:0}
+.big{height:66px;border:none;border-radius:14px;background:var(--blue);color:var(--ink);font-family:'Barlow Condensed',sans-serif;font-size:27px;font-weight:700;letter-spacing:.5px;width:100%}
+.big:disabled{opacity:.4}
+.btn{height:48px;border-radius:12px;border:1px solid var(--line);background:transparent;font-size:15px;font-weight:600;padding:0 14px}
+.btn.solid{background:var(--card2);border-color:var(--card2)}
+.btn.orange{background:var(--orangebg);border:none;color:var(--orange);font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:700;width:100%;height:56px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ex{background:var(--card2);border-radius:10px;padding:9px 10px;font-size:14px;text-align:left;border:none;width:100%}
+.ex .k{color:var(--mute);font-size:11px;display:flex;justify-content:space-between}
+.ex .k i{font-style:normal;color:var(--blue)}
+.ring{width:92px;height:92px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}
+.ring>div{width:74px;height:74px;border-radius:50%;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring b{font-family:'Barlow Condensed',sans-serif;font-size:30px;line-height:1}
+.week{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;text-align:center;font-size:11px;color:var(--mute)}
+.week div div{margin-top:4px;border-radius:8px;padding:7px 0;font-size:14px;font-weight:600;color:var(--text);background:#1A232D}
+.week .hit{background:#1F4A63}.week .today{outline:2px solid var(--blue)}
+.help{display:flex;align-items:center;gap:10px;background:#12324A;border-radius:12px;padding:11px 14px;color:#CDEBFF;font-size:14px;border:none;text-align:left;width:100%}
+.q{width:24px;height:24px;border-radius:50%;border:2px solid var(--blue);color:var(--blue);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex:none}
+.next{background:var(--orangebg);border:none;border-radius:16px;padding:16px;text-align:left;color:#FFD3B0;width:100%;display:flex;align-items:center;gap:10px}
+.next b{display:block;font-family:'Barlow Condensed',sans-serif;font-size:24px;color:#fff}
+.banner{border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.45}
+.banner.blue{background:#12324A;color:#CDEBFF}.banner.orange{background:var(--orangebg);color:#FFD3B0}.banner.red{background:#3A1A1A;color:#FFD0D0}
+.toggle{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;font-size:14px}
+.sw{width:52px;height:32px;border-radius:16px;background:var(--line);border:none;position:relative;flex:none}
+.sw::after{content:'';position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .15s}
+.sw.on{background:var(--orange)}.sw.on::after{left:23px}
+nav{position:fixed;left:0;right:0;bottom:0;background:#0E141Bf2;border-top:1px solid #22303D;padding:8px 0 calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,1fr);max-width:480px;margin:0 auto;backdrop-filter:blur(8px)}
+nav button{background:none;border:none;font-size:12px;color:var(--mute);padding:8px 0;display:flex;flex-direction:column;align-items:center;gap:3px}
+nav button.on{color:var(--blue)}
+nav svg{width:22px;height:22px}
+.item{background:var(--card);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.item.done{opacity:.7}
+.chk{width:30px;height:30px;border-radius:8px;border:2px solid #3A4856;background:transparent;flex:none;display:flex;align-items:center;justify-content:center;font-size:16px}
+.chk.on{background:#1E5C3A;border-color:#1E5C3A;color:var(--green)}
+.name{background:none;border:none;padding:0;text-align:left;font-weight:600;font-size:15px;color:var(--text);text-decoration:underline;text-decoration-color:#3A4856;text-underline-offset:3px}
+.rungs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.rungs button{height:46px;border-radius:10px;border:1px solid var(--line);background:var(--card2);font-size:18px;font-weight:600}
+.rungs button.on{background:var(--blue);color:var(--ink);border-color:var(--blue)}
+.timer{font-family:'Barlow Condensed',sans-serif;font-size:88px;font-weight:700;line-height:1;text-align:center;letter-spacing:1px}
+.stat{background:var(--card);border-radius:14px;padding:12px;text-align:center}
+.stat b{display:block;font-family:'Barlow Condensed',sans-serif;font-size:44px;line-height:1.1}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}
+label.f small{font-weight:400;color:var(--mute);font-size:12px;line-height:1.4}
+input,select{height:50px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--text);font-size:18px;padding:0 14px;font-family:inherit;width:100%}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.seg button{height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card2);font-size:13px;font-weight:600}
+.seg button.on{background:var(--blue);color:var(--ink);border-color:var(--blue)}
+.hist{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #22303D;font-size:14px}
+.tag{font-size:11px;padding:3px 7px;border-radius:6px;margin-left:4px}
+.sheet{position:fixed;inset:0;background:#000a;display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sheet>div{background:var(--card);width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:20px 18px calc(24px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto;display:flex;flex-direction:column;gap:12px;font-size:15px;line-height:1.5}
+.sheet h3{margin:0;font-size:22px;font-family:'Barlow Condensed',sans-serif}
+.lbl{font-size:12px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:-6px}
+.video{display:flex;align-items:center;gap:8px;background:#3A1414;color:#FFD6D6;border-radius:10px;padding:12px 14px;font-weight:600;text-decoration:none}
+#sync{font-size:12px;color:var(--mute);border:none;background:none;padding:0}
+#sync.bad{color:var(--red)}
+.center{text-align:center}
+.mute{color:var(--mute)}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<nav id="nav"></nav>
+<div id="modal"></div>
+<script>
+/* ===================== storage & helpers ===================== */
+var LS = {
+  get: function (k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  del: function (k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+function ymd(d) { d = d || new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function addDays(s, n) { var p = s.split('-'); var d = new Date(+p[0], +p[1] - 1, +p[2]); d.setDate(d.getDate() + n); return ymd(d); }
+function mondayOf(s) { var p = s.split('-'); var d = new Date(+p[0], +p[1] - 1, +p[2]); var w = (d.getDay() + 6) % 7; d.setDate(d.getDate() - w); return ymd(d); }
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function $(id) { return document.getElementById(id); }
+function dayName(s) { var p = s.split('-'); return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date(+p[0], +p[1] - 1, +p[2]).getDay()]; }
+function niceDate(s) { var p = s.split('-'); var d = new Date(+p[0], +p[1] - 1, +p[2]); return dayName(s) + ', ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()] + ' ' + d.getDate(); }
+
+var syncErr = '';
+/* setup link: #k=KEY&u=ENCODED_API_URL */
+function readSetupLink() {
+  var h = location.hash.slice(1);
+  if (!h) return false;
+  var q = {}; h.split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i > 0) q[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); });
+  if (q.k) LS.set('jw_key', q.k);
+  if (q.u) LS.set('jw_api', q.u);
+  if (q.k || q.u) { history.replaceState(null, '', location.pathname); syncErr = ''; return true; }
+  return false;
+}
+readSetupLink();
+window.addEventListener('hashchange', function () { if (readSetupLink()) { S = null; render(); flush(); } });
+
+var S = LS.get('jw_state', null);      // last state from the sheet
+var Q = LS.get('jw_q', []);            // writes waiting to reach the sheet
+var VIEW = LS.get('jw_view', 'today');
+
+/* ===================== API + write queue ===================== */
+function api(action, args) {
+  var url = LS.get('jw_api', ''), key = LS.get('jw_key', '');
+  if (!url || !key) return Promise.reject(new Error('not set up'));
+  var ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  var t = setTimeout(function () { if (ctl) ctl.abort(); }, 45000);
+  return fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: action, args: args || {}, key: key }), signal: ctl ? ctl.signal : undefined })
+    .then(function (r) { return r.json(); })
+    .then(function (j) { clearTimeout(t); if (!j.ok) throw new Error(j.error || 'error'); return j.data; },
+          function (e) { clearTimeout(t); throw e; });
+}
+function qAdd(action, args) { Q.push({ action: action, args: args }); LS.set('jw_q', Q); render(); flush(); }
+var flushing = false;
+function flush() {
+  if (flushing) return;
+  if (!Q.length) { refresh(); return; }
+  flushing = true; render();
+  var op = Q[0];
+  api(op.action, op.args).then(function () {
+    Q.shift(); LS.set('jw_q', Q); syncErr = ''; flushing = false; flush();
+  }, function (e) {
+    flushing = false;
+    if (String(e.message) === 'bad key') { LS.del('jw_key'); syncErr = 'Access key not accepted'; render(); return; }
+    syncErr = 'Offline. Will retry.'; render();
+  });
+}
+var refreshing = false;
+function refresh() {
+  if (refreshing || Q.length) return;
+  refreshing = true;
+  api('state').then(function (d) { S = d; LS.set('jw_state', S); syncErr = ''; refreshing = false; render(); },
+    function (e) { refreshing = false; if (String(e.message) === 'bad key') { LS.del('jw_key'); syncErr = 'Access key not accepted'; } else if (String(e.message) !== 'not set up') { syncErr = 'Offline. Showing saved data.'; } render(); });
+}
+window.addEventListener('online', flush);
+document.addEventListener('visibilitychange', function () { if (!document.hidden) flush(); });
+setInterval(function () { if (Q.length) flush(); }, 30000);
+
+/* ===================== derived data ===================== */
+function rounds() {
+  var list = (S && S.rounds || []).slice();
+  var ids = {}; list.forEach(function (r) { ids[r.id] = 1; });
+  Q.forEach(function (o) {
+    if (o.action === 'addRound' && !ids[o.args.id]) { list.push({ ts: o.args.ts, date: ymd(new Date(o.args.ts)), id: o.args.id, pending: true }); ids[o.args.id] = 1; }
+    if (o.action === 'undoRound') list = list.filter(function (r) { return r.id !== o.args.id; });
+  });
+  return list.sort(function (a, b) { return a.ts - b.ts; });
+}
+function sessions() {
+  var list = (S && S.sessions || []).slice();
+  Q.forEach(function (o) {
+    if (o.action === 'saveSession') {
+      list = list.filter(function (s) { return s.id.indexOf(o.args.id + ':') !== 0; });
+      o.args.items.forEach(function (it, i) { list.push({ ts: o.args.ts, date: ymd(new Date(o.args.ts)), session: o.args.session, exercise: it.exercise, result: String(it.result), id: o.args.id + ':' + i, pending: true }); });
+    }
+  });
+  return list;
+}
+function current() {
+  var pend = Q.filter(function (o) { return o.action === 'saveTest'; }).pop();
+  if (pend) {
+    var a = pend.args;
+    return { tested: ymd(new Date(a.ts)), pushupMax: a.pushupMax, pushupHeight: a.pushupHeight, rowMax: a.rowMax, band: a.band, splitMax: a.splitMax,
+      split: half(a.splitMax), pushup: half(a.pushupMax), row: half(a.rowMax), balance: 20 };
+  }
+  return S && S.current;
+}
+function half(n) { return Math.max(3, Math.floor((+n || 0) / 2)); }
+function isGameDay(d) { return !!LS.get('jw_game_' + (d || ymd()), false); }
+function amounts() {
+  var c = current() || {}; var g = isGameDay();
+  return { split: c.split ? (g ? Math.max(2, Math.ceil(c.split / 2)) : c.split) : '?', pushup: c.pushup || '?', row: c.row || '?', band: c.band || (S && S.startBand) || 'light', pushupHeight: c.pushupHeight || 'couch', balance: 20 };
+}
+function fill(t) { var a = amounts(); return String(t || '').replace(/\{(\w+)\}/g, function (m, k) { return a[k] != null ? a[k] : m; }); }
+function exercises(part) { return (S && S.exercises || []).filter(function (e) { return !part || e.part === part; }).sort(function (a, b) { return a.order - b.order; }); }
+function exByKey(k) { return (S && S.exercises || []).filter(function (e) { return e.key === k; })[0]; }
+function testDue() { var c = current(); if (!c) return true; var p = c.tested.split('-'); return (Date.now() - new Date(+p[0], +p[1] - 1, +p[2])) / 864e5 >= 28; }
+function weekInfo() {
+  var today = ymd(), mon = mondayOf(today);
+  var ss = sessions().filter(function (s) { return s.date >= mon; });
+  var A = ss.filter(function (s) { return s.session === 'A'; }), B = ss.filter(function (s) { return s.session === 'B'; });
+  return { mon: mon, aDate: A.length ? A[0].date : null, bDate: B.length ? B[0].date : null };
+}
+
+/* ===================== icons ===================== */
+var IC = {
+  today: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  sessions: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>',
+  test: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>',
+  history: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>',
+  play: '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="#FF4D4D"><path d="M8 5v14l11-7z"/></svg>'
+};
+
+/* ===================== render ===================== */
+function go(v) { VIEW = v; LS.set('jw_view', v); window.scrollTo(0, 0); render(); }
+
+function render() {
+  var setUp = LS.get('jw_key', '') && LS.get('jw_api', '');
+  if (!setUp) { $('app').innerHTML = viewSetup(); $('nav').style.display = 'none'; return; }
+  $('nav').style.display = '';
+  if (!S) { $('app').innerHTML = '<header><div><h1>John\'s Training</h1></div></header><main><div class="card center mute">' + (syncErr ? esc(syncErr) : 'Loading…') + '</div></main>'; navRender(); return; }
+  var v = { today: viewToday, sessions: viewSessions, a: viewA, b: viewB, test: viewTest, history: viewHistory, guide: viewGuide }[VIEW] || viewToday;
+  $('app').innerHTML = v();
+  navRender();
+  if (VIEW === 'b') tickB();
+}
+function navRender() {
+  var tabs = [['today', 'Today'], ['sessions', 'Sessions'], ['test', 'Test'], ['history', 'History']];
+  var active = VIEW === 'a' || VIEW === 'b' ? 'sessions' : VIEW;
+  $('nav').innerHTML = tabs.map(function (t) { return '<button class="' + (active === t[0] ? 'on' : '') + '" onclick="go(\'' + t[0] + '\')">' + IC[t[0]] + t[1] + '</button>'; }).join('');
+}
+function syncLabel() {
+  if (syncErr) return '<button id="sync" class="bad" onclick="flush()">' + esc(syncErr) + (Q.length ? ' (' + Q.length + ' waiting) · Retry' : '') + '</button>';
+  if (Q.length || flushing) return '<span id="sync">Saving…</span>';
+  return '<span id="sync">All saved ✓</span>';
+}
+function head(title, sub, right) {
+  return '<header><div class="grow"><div class="sub">' + sub + '</div><h1>' + title + '</h1></div><div style="text-align:right;display:flex;flex-direction:column;gap:6px;align-items:flex-end">' + (right || '') + syncLabel() + '</div></header>';
+}
+function back(to, sub, title) {
+  return '<header><div class="row grow"><button aria-label="Back" onclick="go(\'' + to + '\')" style="background:none;border:none;font-size:30px;color:var(--mute);width:44px;height:44px;padding:0">‹</button><div class="grow"><div class="sub" style="color:#FFB27A">' + sub + '</div><h2>' + title + '</h2></div></div>' + syncLabel() + '</header>';
+}
+function helpBtn() { return '<button class="help" onclick="go(\'guide\')"><span class="q">?</span><span class="grow">What am I supposed to do? <b>How it works</b></span><span style="color:var(--blue);font-size:20px">›</span></button>'; }
+
+/* ---------- setup ---------- */
+function viewSetup() {
+  return '<header><div><h1>John\'s Training</h1></div></header><main><div class="card"><b>One-time setup</b><div class="mute" style="line-height:1.5">Open the setup link your dad sent you on this phone. It connects the app to your training log.</div>' +
+    '<div class="mute" style="font-size:13px">' + (syncErr ? esc(syncErr) : '') + '</div></div></main>';
+}
+
+/* ---------- today ---------- */
+function viewToday() {
+  var today = ymd(), c = current(), rs = rounds(), todays = rs.filter(function (r) { return r.date === today; });
+  var target = S.lightWeek ? Math.ceil(S.target / 2) : S.target;
+  var n = todays.length, pct = Math.min(100, Math.round(n / target * 100));
+  var w = weekInfo(), streak = streakDays(rs);
+  var h = head('John\'s Training', 'Week ' + S.week + ' · ' + dayName(today) + (S.lightWeek ? ' · light week' : ''), streak > 1 ? '<span class="pill" style="color:#FFB27A;background:var(--orangebg)">' + streak + '-day streak</span>' : '');
+  var m = helpBtn();
+
+  if (!c) {
+    m += '<div class="card"><div class="lbl">Start here</div><h2>Do your Day 1 test</h2><div style="line-height:1.5">It takes about 10 minutes. It sets how many reps go in each practice round, so the rest of the app works.</div><button class="big" onclick="go(\'test\')">START TEST</button></div>';
+    return h + '<main>' + m + '</main>';
+  }
+  if (testDue()) m += '<button class="banner orange" style="border:none;text-align:left" onclick="go(\'test\')"><b>Time to retest.</b> It has been 4 weeks. Tap here to test and get your new numbers.</button>';
+  if (S.lightWeek) m += '<div class="banner blue"><b>Light week.</b> Half the practice rounds, no Session A or B. Your body locks in the last 3 weeks of work. Retest at the end of this week.</div>';
+
+  var a = amounts(), g = isGameDay();
+  var last = todays.length ? todays[todays.length - 1] : null;
+  var mins = last ? Math.round((Date.now() - last.ts) / 60000) : null;
+  var wait = last && mins < 15;
+  m += '<div class="card"><div class="row"><div class="ring" style="background:conic-gradient(var(--blue) 0 ' + pct + '%,#26323F ' + pct + '% 100%)"><div><b>' + n + '/' + target + '</b><span class="sub" style="font-size:11px">rounds</span></div></div>' +
+    '<div class="grow"><div style="font-weight:600;font-size:16px">Practice rounds today</div><div class="sub" style="line-height:1.45;margin-top:3px">' +
+    (n >= target ? 'Done for today. Extra rounds still count.' : !last ? 'Do one round now, then spread the rest through the day.' : wait ? 'Last one ' + mins + ' min ago. Wait ' + (15 - mins) + ' more min.' : 'Last one ' + (mins < 60 ? mins + ' min' : Math.round(mins / 60) + ' hr') + ' ago. Next one is ready.') + '</div></div></div>' +
+    '<button class="big" onclick="addRound()">+1 PRACTICE ROUND</button>' +
+    '<div class="sub">One round = all four, then tap the button. Tap an exercise to see how.</div>' +
+    '<div class="grid2">' + exercises('Round').map(function (e) { return '<button class="ex" onclick="card(\'' + e.key + '\')"><div class="k">' + esc(e.name) + '<i>how ›</i></div>' + esc(fill(e.amount)) + '</button>'; }).join('') + '</div>' +
+    (last && last.date === today ? '<button class="btn" style="height:40px;font-size:13px;align-self:flex-start" onclick="undoRound(\'' + last.id + '\')">Undo last round</button>' : '') +
+    '</div>';
+
+  m += '<div class="card toggle"><div><b>Game today or tomorrow?</b><div class="sub">Cuts split squats in half and skips sessions.</div></div><button class="sw' + (g ? ' on' : '') + '" aria-label="Game today or tomorrow" onclick="toggleGame()"></button></div>';
+
+  m += '<div class="card"><div style="font-weight:600">This week</div><div class="week">' + weekGrid(rs) + '</div>' +
+    '<div class="row" style="gap:8px;font-size:12px"><div class="ex grow">Session A ' + (w.aDate ? '<span style="color:var(--green)">✓ ' + dayName(w.aDate) + '</span>' : '<span class="mute">not yet</span>') + '</div><div class="ex grow">Session B ' + (w.bDate ? '<span style="color:var(--green)">✓ ' + dayName(w.bDate) + '</span>' : '<span class="mute">not yet</span>') + '</div></div></div>';
+
+  m += upNext(w, g);
+  return h + '<main>' + m + '</main>';
+}
+function upNext(w, g) {
+  var today = ymd();
+  if (S.lightWeek) return '';
+  if (dayName(today) === 'Sun') return '<div class="next"><div class="grow"><span style="font-size:12px;color:#FFB27A">Sunday</span><b>Rest day</b><span style="font-size:13px">No rounds, no sessions. Back at it tomorrow.</span></div></div>';
+  if (g) return '<div class="next"><div class="grow"><span style="font-size:12px;color:#FFB27A">Game day</span><b>Practice rounds only</b><span style="font-size:13px">Save your legs for the game.</span></div></div>';
+  if (!w.aDate) return '<button class="next" onclick="go(\'a\')"><div class="grow"><span style="font-size:12px;color:#FFB27A">Up next</span><b>Start Session A</b><span style="font-size:13px">Power and legs · about 25 min</span></div><span style="font-size:28px;color:var(--orange)">›</span></button>';
+  if (!w.bDate) {
+    var gap = Math.round((new Date(today) - new Date(w.aDate)) / 864e5);
+    if (gap < 2) return '<div class="next"><div class="grow"><span style="font-size:12px;color:#FFB27A">Up next</span><b>Session B on ' + dayName(addDays(w.aDate, 2)) + ' or later</b><span style="font-size:13px">Your legs need 2 days after Session A. Practice rounds only today.</span></div></div>';
+    return '<button class="next" onclick="go(\'b\')"><div class="grow"><span style="font-size:12px;color:#FFB27A">Up next</span><b>Start Session B</b><span style="font-size:13px">15-min block' + (S.lastB ? ' · beat ' + S.lastB.rounds + ' rounds' : '') + '</span></div><span style="font-size:28px;color:var(--orange)">›</span></button>';
+  }
+  return '<div class="next"><div class="grow"><span style="font-size:12px;color:#FFB27A">This week</span><b>Both sessions done ✓</b><span style="font-size:13px">Just practice rounds until Monday.</span></div></div>';
+}
+function weekGrid(rs) {
+  var today = ymd(), mon = mondayOf(today), out = '';
+  for (var i = 0; i < 6; i++) {
+    var d = addDays(mon, i), c = rs.filter(function (r) { return r.date === d; }).length;
+    out += '<div>' + dayName(d) + '<div class="' + (c ? 'hit ' : '') + (d === today ? 'today' : '') + '">' + (d > today ? '–' : c) + '</div></div>';
+  }
+  return out;
+}
+function streakDays(rs) {
+  var days = {}; rs.forEach(function (r) { days[r.date] = 1; });
+  var d = ymd(), n = 0;
+  if (!days[d]) d = addDays(d, -1);
+  for (var i = 0; i < 60; i++) {
+    if (dayName(d) === 'Sun') { d = addDays(d, -1); continue; }
+    if (!days[d]) break;
+    n++; d = addDays(d, -1);
+  }
+  return n;
+}
+function addRound() {
+  var c = current(); if (!c) return go('test');
+  var a = amounts(), ts = Date.now();
+  qAdd('addRound', { id: 'r' + uid(), ts: ts, split: a.split, balance: 20, pushup: a.pushup, pushupHeight: a.pushupHeight, row: a.row, band: a.band, gameDay: isGameDay() });
+}
+function undoRound(id) {
+  var i = -1; Q.forEach(function (o, j) { if (o.action === 'addRound' && o.args.id === id) i = j; });
+  if (i > 0 || (i === 0 && !flushing)) { Q.splice(i, 1); LS.set('jw_q', Q); render(); return; }
+  qAdd('undoRound', { id: id });
+}
+function toggleGame() { var k = 'jw_game_' + ymd(); LS.set(k, !LS.get(k, false)); render(); }
+
+/* ---------- sessions hub ---------- */
+function viewSessions() {
+  var w = weekInfo();
+  var h = head('Sessions', 'Two a week, on top of your practice rounds');
+  var m = helpBtn();
+  if (S.lightWeek) m += '<div class="banner blue"><b>Light week.</b> No sessions this week. Practice rounds only.</div>';
+  m += '<button class="next" onclick="go(\'a\')"><div class="grow"><span style="font-size:12px;color:#FFB27A">Session A · about 25 min</span><b>Power and legs</b><span style="font-size:13px">' + (w.aDate ? '✓ Done ' + dayName(w.aDate) : 'Not done this week') + '</span></div><span style="font-size:28px;color:var(--orange)">›</span></button>';
+  m += '<button class="next" onclick="go(\'b\')"><div class="grow"><span style="font-size:12px;color:#FFB27A">Session B · 20 min</span><b>15-minute density block</b><span style="font-size:13px">' + (w.bDate ? '✓ Done ' + dayName(w.bDate) : 'Not done this week') + (S.lastB ? ' · last time ' + S.lastB.rounds + ' rounds' : '') + '</span></div><span style="font-size:28px;color:var(--orange)">›</span></button>';
+  m += '<div class="card" style="font-size:14px;line-height:1.5"><b>When</b><div>Session A early in the week. Session B at least 2 days later. Never on a game day or the day before.</div></div>';
+  return h + '<main>' + m + '</main>';
+}
+
+/* ---------- session A ---------- */
+var LADDERS = { bss: 1, slrdl: 1, pushladder: 1 };
+function draftA() { var d = LS.get('jw_draftA', null); if (!d || d.date !== ymd()) d = { date: ymd(), id: 'A' + uid(), done: {}, rung: {} }; return d; }
+function viewA() {
+  var d = draftA(), list = exercises('A');
+  var doneN = list.filter(function (e) { return d.done[e.key]; }).length;
+  var h = back('sessions', 'Session A · Power and legs', doneN + ' of ' + list.length + ' done');
+  var m = '';
+  if (isGameDay()) m += '<div class="banner red">Game today or tomorrow. Skip Session A and do it another day.</div>';
+  m += '<div class="banner blue" style="font-size:13px"><b>Ladder</b> = 1 rep, short rest, 2 reps, rest, 3, then 4, then 5. Rest just long enough for the next rung to be clean. Stop at the last rung you can do with good form and tap that number.</div>';
+  list.forEach(function (e) {
+    var on = !!d.done[e.key], lad = LADDERS[e.key];
+    m += '<div class="item' + (on ? ' done' : '') + '"><div class="row"><button class="chk' + (on ? ' on' : '') + '" aria-label="Mark ' + esc(e.name) + ' done" onclick="toggleA(\'' + e.key + '\')">' + (on ? '✓' : '') + '</button>' +
+      '<div class="grow"><button class="name" onclick="card(\'' + e.key + '\')">' + esc(e.name) + '</button><div class="sub">' + esc(fill(e.amount)) + (lad && d.rung[e.key] ? ' · top rung ' + d.rung[e.key] : '') + '</div></div></div>';
+    if (lad && !on) m += '<div><div class="sub" style="margin-bottom:6px">Highest rung you did cleanly</div><div class="rungs">' + [1, 2, 3, 4, 5].map(function (r) { return '<button class="' + (d.rung[e.key] === r ? 'on' : '') + '" onclick="rungA(\'' + e.key + '\',' + r + ')">' + r + '</button>'; }).join('') + '</div></div>';
+    m += '</div>';
+  });
+  m += '<button class="btn orange" onclick="finishA()"' + (doneN ? '' : ' disabled style="opacity:.4"') + '>FINISH SESSION A</button>';
+  m += '<div class="sub center">Didn\'t get to everything? Finish anyway. What you checked gets saved.</div>';
+  return h + '<main>' + m + '</main>';
+}
+function toggleA(k) { var d = draftA(); if (LADDERS[k] && !d.done[k] && !d.rung[k]) { alertMsg('Tap the highest rung you did cleanly first.'); return; } d.done[k] = !d.done[k]; LS.set('jw_draftA', d); render(); }
+function rungA(k, r) { var d = draftA(); d.rung[k] = r; d.done[k] = true; LS.set('jw_draftA', d); render(); }
+function finishA() {
+  var d = draftA(), items = exercises('A').filter(function (e) { return d.done[e.key]; }).map(function (e) { return { exercise: e.name, result: LADDERS[e.key] ? 'top rung ' + (d.rung[e.key] || '') : 'done' }; });
+  if (!items.length) return;
+  qAdd('saveSession', { id: d.id, ts: Date.now(), session: 'A', items: items });
+  LS.del('jw_draftA'); go('today');
+}
+
+/* ---------- session B ---------- */
+var BLEN = 15 * 60 * 1000, wakeLock = null, bTimer = null;
+function draftB() { var d = LS.get('jw_draftB', null); if (!d || d.date !== ymd()) d = { date: ymd(), id: 'B' + uid(), start: null, pausedAt: null, pausedMs: 0, rounds: 0, cool: {} }; return d; }
+function bElapsed(d) { if (!d.start) return 0; var end = d.pausedAt || Date.now(); return Math.min(BLEN, end - d.start - d.pausedMs); }
+function viewB() {
+  var d = draftB(), el = bElapsed(d), left = BLEN - el, over = d.start && left <= 0;
+  var h = back('sessions', 'Session B · Density', over ? 'Time! ' + d.rounds + ' rounds' : '15-minute block');
+  var m = '';
+  if (isGameDay()) m += '<div class="banner red">Game today or tomorrow. Skip Session B and do it another day.</div>';
+  m += '<div class="center"><div class="timer" id="btime">' + mmss(left) + '</div><div class="sub">' + (!d.start ? 'Start the clock, then do rounds of the circuit below' : d.pausedAt ? 'Paused' : over ? 'Done. Now do the finish list.' : 'left on the clock') + '</div></div>';
+  var lastR = S.lastB ? S.lastB.rounds : null;
+  var pace = d.start && el > 60000 && !over ? Math.round(d.rounds / el * BLEN) : null;
+  m += '<div class="grid2"><div class="stat"><span class="sub">Rounds so far</span><b style="color:var(--blue)">' + d.rounds + '</b></div><div class="stat"><span class="sub">Last time</span><b>' + (lastR == null ? '–' : lastR) + '</b></div></div>';
+  if (pace != null && lastR != null) m += '<div class="center" style="font-size:13px;color:' + (pace > lastR ? 'var(--green)' : '#FFB27A') + '">On pace for ' + pace + ' rounds. ' + (pace > lastR ? 'That beats last time.' : 'Pick it up a little to beat ' + lastR + '.') + '</div>';
+  if (over && lastR != null) m += '<div class="banner ' + (d.rounds > lastR ? 'blue' : 'orange') + '">' + (d.rounds > lastR ? '<b>New record!</b> ' + d.rounds + ' rounds beats ' + lastR + '.' : d.rounds + ' rounds. Last time was ' + lastR + '. Beat it next week.') + '</div>';
+  m += '<div class="card" style="gap:8px"><div class="sub" style="font-weight:600">One round · tap a name to see how</div>' + exercises('B').map(function (e) { return '<div class="row" style="justify-content:space-between"><button class="name" onclick="card(\'' + e.key + '\')">' + esc(e.name) + '</button><span class="sub">' + esc(fill(e.amount)) + '</span></div>'; }).join('') + '</div>';
+  if (!d.start) m += '<button class="big" onclick="startB()">START 15:00</button><div class="sub center">Short reps don\'t count. Rest whenever you need to.</div>';
+  else if (!over) m += '<button class="big" style="height:88px;font-size:32px" onclick="bRound(1)">+1 ROUND</button><div class="row"><button class="btn grow" onclick="pauseB()">' + (d.pausedAt ? 'Resume' : 'Pause') + '</button><button class="btn grow" onclick="bRound(-1)">Undo last round</button></div>';
+  if (over) {
+    m += '<div class="card" style="gap:10px"><b>Finish list</b>' + exercises('Finish').map(function (e) { var on = !!d.cool[e.key]; return '<div class="row"><button class="chk' + (on ? ' on' : '') + '" aria-label="Mark ' + esc(e.name) + ' done" onclick="coolB(\'' + e.key + '\')">' + (on ? '✓' : '') + '</button><div class="grow"><button class="name" onclick="card(\'' + e.key + '\')">' + esc(e.name) + '</button><div class="sub">' + esc(fill(e.amount)) + '</div></div></div>'; }).join('') + '</div>';
+    m += '<button class="btn orange" onclick="finishB()">SAVE SESSION B</button>';
+  }
+  if (d.start && !over) m += '<button class="btn" style="border:none;color:var(--mute);font-size:13px" onclick="resetB()">Start over</button>';
+  return h + '<main>' + m + '</main>';
+}
+function mmss(ms) { ms = Math.max(0, ms); var s = Math.ceil(ms / 1000); return ('0' + Math.floor(s / 60)).slice(-2) + ':' + ('0' + s % 60).slice(-2); }
+function tickB() {
+  clearInterval(bTimer);
+  var d = draftB(); if (!d.start || d.pausedAt) return;
+  bTimer = setInterval(function () {
+    if (VIEW !== 'b') return clearInterval(bTimer);
+    var dd = draftB(), left = BLEN - bElapsed(dd), el = $('btime');
+    if (el) el.textContent = mmss(left);
+    if (left <= 0) { clearInterval(bTimer); try { navigator.vibrate && navigator.vibrate([300, 150, 300]); } catch (e) {} releaseWake(); render(); }
+  }, 250);
+}
+function startB() { var d = draftB(); d.start = Date.now(); LS.set('jw_draftB', d); keepAwake(); render(); }
+function pauseB() { var d = draftB(); if (d.pausedAt) { d.pausedMs += Date.now() - d.pausedAt; d.pausedAt = null; keepAwake(); } else { d.pausedAt = Date.now(); releaseWake(); } LS.set('jw_draftB', d); render(); }
+function bRound(n) { var d = draftB(); d.rounds = Math.max(0, d.rounds + n); LS.set('jw_draftB', d); render(); }
+function coolB(k) { var d = draftB(); d.cool[k] = !d.cool[k]; LS.set('jw_draftB', d); render(); }
+function resetB() { if (!confirm('Start Session B over? This clears the clock and rounds.')) return; LS.del('jw_draftB'); releaseWake(); render(); }
+function finishB() {
+  var d = draftB();
+  var items = [{ exercise: 'Density rounds', result: d.rounds }].concat(exercises('Finish').filter(function (e) { return d.cool[e.key]; }).map(function (e) { return { exercise: e.name, result: 'done' }; }));
+  qAdd('saveSession', { id: d.id, ts: Date.now(), session: 'B', items: items });
+  if (S) { S.lastB = { date: ymd(), rounds: d.rounds }; }
+  LS.del('jw_draftB'); go('today');
+}
+function keepAwake() { try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (w) { wakeLock = w; }, function () {}); } catch (e) {} }
+function releaseWake() { try { if (wakeLock) wakeLock.release(); } catch (e) {} wakeLock = null; }
+document.addEventListener('visibilitychange', function () { if (!document.hidden && VIEW === 'b') { var d = draftB(); if (d.start && !d.pausedAt && bElapsed(d) < BLEN) keepAwake(); render(); } });
+
+/* ---------- test ---------- */
+var HEIGHTS = ['counter', 'couch', 'step', 'floor'];
+function viewTest() {
+  var c = current() || {}, t = LS.get('jw_testdraft', null) || { pushupHeight: c.pushupHeight || 'couch', band: c.band || (S && S.startBand) || '' };
+  var h = head('Test day', c.tested ? 'Last test ' + niceDate(c.tested) : 'Your first test');
+  var m = '<div class="banner blue">Do this rested, not after practice. Do each one until your form starts to slip, then stop and write the number. Your practice round sets become <b>half</b> of each number.</div>';
+  m += '<div class="card" style="gap:16px">';
+  m += '<div class="f" style="font-weight:600;font-size:14px">Push-up height<div class="sub" style="font-weight:400;margin:4px 0 8px">Pick the lowest spot where you can do at least 5 clean push-ups.</div><div class="seg">' + HEIGHTS.map(function (x) { return '<button class="' + (t.pushupHeight === x ? 'on' : '') + '" onclick="tSet(\'pushupHeight\',\'' + x + '\')">' + x[0].toUpperCase() + x.slice(1) + '</button>'; }).join('') + '</div></div>';
+  m += field('pushupMax', 'Push-ups', 'Clean reps at that height until form breaks.', t);
+  m += '<label class="f">Band you use for rows<small>Write the band color or name, e.g. "red" or "green".</small><input id="t_band" value="' + esc(t.band || '') + '" oninput="tIn(\'band\',this.value)" autocomplete="off"></label>';
+  m += field('rowMax', 'Band rows', 'Clean reps with that band, 2-second squeeze each.', t);
+  m += field('splitMax', 'Split squats (per leg)', 'Bodyweight, hand on wall OK. Count one leg.', t);
+  m += field('balanceSec', 'Balance, eyes closed (seconds)', 'Standing on one leg. Stop at 30.', t);
+  m += field('sidePlankSec', 'Side plank (seconds)', 'Straight line head to heels. Knees down is OK.', t);
+  m += '</div>';
+  m += '<div id="tprev">' + testPreview(t) + '</div>';
+  return h + '<main>' + m + '</main>';
+}
+function field(k, label, hint, t) { return '<label class="f">' + label + '<small>' + hint + '</small><input type="number" inputmode="numeric" min="0" value="' + esc(t[k] || '') + '" oninput="tIn(\'' + k + '\',this.value)"></label>'; }
+function tDraft() { var c = current() || {}; return LS.get('jw_testdraft', null) || { pushupHeight: c.pushupHeight || 'couch', band: c.band || (S && S.startBand) || '' }; }
+function tSet(k, v) { var t = tDraft(); t[k] = v; LS.set('jw_testdraft', t); render(); }
+function tIn(k, v) { var t = tDraft(); t[k] = v; LS.set('jw_testdraft', t); var el = $('tprev'); if (el) el.innerHTML = testPreview(t); }
+function testPreview(t) {
+  var ok = t.pushupMax && t.rowMax && t.splitMax, m = '';
+  if (ok) m += '<div class="card" style="margin-bottom:12px"><b>Your new practice round</b><div class="grid2"><div class="ex"><div class="k">Split squats</div>' + half(t.splitMax) + ' per leg</div><div class="ex"><div class="k">Balance</div>20 sec per leg</div><div class="ex"><div class="k">Push-ups</div>' + half(t.pushupMax) + ' · ' + esc(t.pushupHeight) + '</div><div class="ex"><div class="k">Band rows</div>' + half(t.rowMax) + ' · ' + esc(t.band || 'band') + '</div></div></div>';
+  m += '<button class="big" onclick="saveTest()"' + (ok ? '' : ' disabled') + '>SAVE TEST</button>';
+  if (!ok) m += '<div class="sub center" style="margin-top:8px">Push-ups, band rows and split squats are needed to save.</div>';
+  return m;
+}
+function saveTest() {
+  var t = tDraft(); if (!(t.pushupMax && t.rowMax && t.splitMax)) return;
+  qAdd('saveTest', { id: 'T' + uid(), ts: Date.now(), pushupMax: +t.pushupMax, pushupHeight: t.pushupHeight, rowMax: +t.rowMax, band: t.band || 'band', splitMax: +t.splitMax, balanceSec: +t.balanceSec || '', sidePlankSec: +t.sidePlankSec || '' });
+  LS.del('jw_testdraft'); go('today');
+}
+
+/* ---------- history ---------- */
+function viewHistory() {
+  var rs = rounds(), ss = sessions(), today = ymd(), c = current();
+  var h = head('History', 'Last 4 weeks');
+  var m = '';
+  if (c) m += '<div class="card"><b>Current numbers</b><div class="sub">From your test on ' + niceDate(c.tested) + '</div><div class="grid2"><div class="ex"><div class="k">Push-ups</div>' + c.pushupMax + ' max · ' + esc(c.pushupHeight) + '</div><div class="ex"><div class="k">Band rows</div>' + c.rowMax + ' max · ' + esc(c.band) + '</div><div class="ex"><div class="k">Split squats</div>' + c.splitMax + ' per leg</div><div class="ex"><div class="k">Session B best</div>' + (S.bestB || '–') + ' rounds</div></div></div>';
+  m += '<div class="card" style="gap:0">';
+  for (var i = 0; i < 28; i++) {
+    var d = addDays(today, -i), n = rs.filter(function (r) { return r.date === d; }).length;
+    var sd = ss.filter(function (s) { return s.date === d; });
+    var tags = '';
+    if (sd.some(function (s) { return s.session === 'A'; })) tags += '<span class="tag" style="background:#1E5C3A;color:var(--green)">A</span>';
+    var b = sd.filter(function (s) { return s.session === 'B' && s.exercise === 'Density rounds'; })[0];
+    if (b) tags += '<span class="tag" style="background:var(--orangebg);color:var(--orange)">B · ' + esc(b.result) + '</span>';
+    m += '<div class="hist"><span>' + (i === 0 ? 'Today' : niceDate(d)) + '</span><span>' + (dayName(d) === 'Sun' && !n ? '<span class="mute">rest</span>' : n + ' round' + (n === 1 ? '' : 's')) + tags + '</span></div>';
+  }
+  m += '</div>';
+  return h + '<main>' + m + '</main>';
+}
+
+/* ---------- guide ---------- */
+function viewGuide() {
+  var h = back('today', 'Read this once', 'How this works');
+  var m = '<div class="card" style="line-height:1.55;gap:8px"><b style="font-size:16px">The goal</b><div>Faster skating, better balance on one leg, and more velocity on the mound. All three come from leg and hip strength, so legs come first.</div>' +
+    '<b style="font-size:16px;margin-top:6px">The 3 rules</b>' +
+    '<div><b style="color:var(--blue)">1. Small and often.</b> A practice round takes about 90 seconds. Do 4–6 a day, spread out, at least 15 minutes apart. No warm-up, no workout clothes.</div>' +
+    '<div><b style="color:var(--blue)">2. Never grind.</b> Stop while every rep still looks clean. If the last rep slowed down or your form slipped, the set was too big.</div>' +
+    '<div><b style="color:var(--blue)">3. Games come first.</b> Game today or tomorrow? Flip the switch on the Today screen. Rounds only, legs at half.</div></div>';
+  m += '<div class="card" style="line-height:1.55;gap:8px"><b style="font-size:16px">Your week</b>' +
+    '<div><b>Mon–Sat:</b> 4–6 practice rounds a day. Tap <b>+1 Practice Round</b> after each one.</div>' +
+    '<div><b>Session A, once a week</b> (about 25 min): jumps, med-ball throws, leg ladders.</div>' +
+    '<div><b>Session B, once a week</b>, 2+ days after A (20 min): 15-minute clock, as many clean rounds as you can. Beat last week.</div>' +
+    '<div><b>Sunday:</b> rest.</div>' +
+    '<div><b>Every 4th week:</b> light week, half the rounds, no sessions. Then retest and the app sets your new numbers.</div></div>';
+  m += '<div class="card" style="line-height:1.55;gap:8px"><b style="font-size:16px">What\'s a ladder?</b><div>1 rep, short rest, 2 reps, rest, 3, then 4, then 5. Rest just long enough that the next rung is clean. If 5 gets ugly, stop at 4. Nobody is grading the top number.</div></div>';
+  [['Round', 'Practice round'], ['A', 'Session A'], ['B', 'Session B circuit'], ['Finish', 'Session B finish list']].forEach(function (p) {
+    m += '<h2 style="margin-top:6px">' + p[1] + '</h2>';
+    m += exercises(p[0]).map(function (e) { return '<button class="ex" style="padding:12px 14px" onclick="card(\'' + e.key + '\')"><div class="k" style="font-size:14px;color:var(--text);font-weight:600">' + esc(e.name) + '<i>how ›</i></div><span class="sub">' + esc(fill(e.amount)) + '</span></button>'; }).join('');
+  });
+  return h + '<main>' + m + '</main>';
+}
+
+/* ---------- exercise card ---------- */
+function card(k) {
+  var e = exByKey(k); if (!e) return;
+  var v = String(e.video || '').trim();
+  $('modal').innerHTML = '<div class="sheet" onclick="if(event.target===this)closeCard()"><div role="dialog" aria-label="' + esc(e.name) + '">' +
+    '<div class="row"><h3 class="grow">' + esc(e.name) + '</h3><button aria-label="Close" onclick="closeCard()" style="background:var(--card2);border:none;border-radius:50%;width:40px;height:40px;font-size:18px">✕</button></div>' +
+    '<div style="color:var(--blue);font-weight:600">' + esc(fill(e.amount)) + '</div>' +
+    (/^https?:\/\//.test(v) ? '<a class="video" href="' + esc(v) + '" target="_blank" rel="noopener">' + IC.play + 'Watch a short demo</a>' : '') +
+    '<div class="lbl">How to do it</div><div>' + esc(fill(e.how)) + '</div>' +
+    (e.why ? '<div class="lbl">Why it helps</div><div>' + esc(e.why) + '</div>' : '') +
+    (e.progress ? '<div class="lbl">Easier → harder</div><div>' + esc(e.progress) + '</div>' : '') +
+    '<button class="btn solid" onclick="closeCard()" style="margin-top:4px">Got it</button></div></div>';
+}
+function closeCard() { $('modal').innerHTML = ''; }
+function alertMsg(t) { $('modal').innerHTML = '<div class="sheet" onclick="closeCard()"><div><div>' + esc(t) + '</div><button class="btn solid" onclick="closeCard()">OK</button></div></div>'; }
+
+/* ===================== start ===================== */
+render();
+flush();
+</script>
+</body>
+</html>
