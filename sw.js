@@ -1,6 +1,8 @@
 /* Workout Log service worker: opens the app shell instantly (even with no signal)
-   and refreshes it in the background. API calls (POST to Apps Script) are never cached. */
-var CACHE = 'wl-shell-v1';
+   and refreshes it in the background. API calls (POST to Apps Script) are never cached.
+   Only files directly in /workout/ belong to this app. Sub-folders (e.g. /workout/john/)
+   are other apps: the worker leaves them alone, so they can never replace this app's shell. */
+var CACHE = 'wl-shell-v2';
 var SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', function (e) {
@@ -15,8 +17,16 @@ self.addEventListener('activate', function (e) {
 
 self.addEventListener('fetch', function (e) {
   var req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
-  var key = req.mode === 'navigate' ? './index.html' : req;
+  if (req.method !== 'GET') return;
+  var url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+  var scope = new URL(self.registration.scope).pathname;          // "/workout/"
+  if (url.pathname.indexOf(scope) !== 0) return;
+  var rel = url.pathname.slice(scope.length);                      // "" , "index.html", "john/" ...
+  if (rel.indexOf('/') !== -1) return;                             // another app's folder: hands off
+  var isShell = req.mode === 'navigate' && (rel === '' || rel === 'index.html');
+  if (req.mode === 'navigate' && !isShell) return;                  // e.g. opening manifest.json directly
+  var key = isShell ? './index.html' : req;
   e.respondWith(caches.open(CACHE).then(function (c) {
     return c.match(key).then(function (hit) {
       var fresh = fetch(req).then(function (res) {
