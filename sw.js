@@ -1,12 +1,12 @@
-/* Workout Log service worker: opens the app shell instantly (even with no signal)
-   and refreshes it in the background. API calls (POST to Apps Script) are never cached.
+/* Health app service worker: opens the app instantly (even with no signal).
+   CHANGE THE VERSION BELOW WITH EVERY CHANGE TO ANY FILE HERE: that is what sends the update to the phone. API calls (POST to Apps Script) are never cached.
    Only files directly in /workout/ belong to this app. Sub-folders (e.g. /workout/john/)
    are other apps: the worker leaves them alone, so they can never replace this app's shell. */
-var CACHE = 'wl-shell-v2';
-var SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
+var CACHE = 'wl-shell-v3';
+var SHELL = ['./', './index.html', './dash.css', './dash.js', './chart.umd.min.js', './hammer.min.js', './chartjs-plugin-zoom.min.js', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', function (e) {
-  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); }));
+  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL.map(function (u) { return new Request(u, { cache: 'reload' }); })); }).then(function () { return self.skipWaiting(); }));
 });
 
 self.addEventListener('activate', function (e) {
@@ -29,11 +29,11 @@ self.addEventListener('fetch', function (e) {
   var key = isShell ? './index.html' : req;
   e.respondWith(caches.open(CACHE).then(function (c) {
     return c.match(key).then(function (hit) {
-      var fresh = fetch(req).then(function (res) {
+      // All files come from one install, so the page and its scripts always match.
+      return hit || fetch(req).then(function (res) {
         if (res && res.ok) c.put(key, res.clone());
         return res;
-      }).catch(function () { return hit; });
-      return hit || fresh;
+      });
     });
   }));
 });

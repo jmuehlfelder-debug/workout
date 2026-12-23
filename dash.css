@@ -1,0 +1,68 @@
+/* Dashboard tab. Every rule is scoped to #dash so it cannot affect the workout screens. */
+#dash { --bg: #050816; --panel: rgba(18,26,45,.88); --panel-strong: #121a2d; --text: #eef3ff; --muted: #94a3b8; --line: rgba(255,255,255,.10); --line-strong: rgba(255,255,255,.18); --good: #38bdf8; --bad: #f59e0b; --stale: #f59e0b; }
+#dash .wrap { max-width: 1200px; margin: 0 auto; padding: 20px; }
+#dash .hero { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 18px; }
+#dash h1 { margin: 0; font-size: clamp(26px, 4vw, 40px); letter-spacing: -.03em; font-weight: 800; }
+#dash .pill { border: 1px solid var(--line); background: rgba(255,255,255,.05); padding: 8px 14px; border-radius: 999px; color: var(--muted); font-size: 12px; white-space: nowrap; }
+#dash .warn { color: var(--stale); font-size: 13px; margin: 0 0 12px; }
+#dash .kpis { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; margin-bottom: 20px; }
+#dash .kpi { background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.02)); border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; }
+#dash .kpi.stale { border-color: rgba(245,158,11,.55); }
+#dash .kpi .label { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .1em; font-weight: 600; }
+#dash .kpi .value { font-size: 28px; font-weight: 800; margin-top: 6px; letter-spacing: -.02em; }
+#dash .kpi .unit { font-size: 13px; color: var(--muted); font-weight: 500; margin-left: 4px; }
+#dash .kpi .sub { font-size: 12px; color: #cbd5e1; margin-top: 2px; }
+#dash .kpi .delta { font-size: 12px; color: var(--muted); margin-top: 6px; }
+#dash .kpi .delta.good { color: var(--good); }
+#dash .kpi .delta.bad { color: var(--bad); }
+#dash .kpi .age { font-size: 12px; color: var(--muted); margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+#dash .kpi.stale .age { color: var(--stale); font-weight: 700; }
+#dash .card { background: var(--panel); border: 1px solid var(--line); border-radius: 22px; padding: 18px; margin-bottom: 16px; cursor: pointer; position: relative; }
+#dash .card:hover { border-color: var(--line-strong); }
+#dash .card h3 { margin: 0; font-size: 16px; font-weight: 700; }
+#dash .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+#dash .caption { color: var(--muted); font-size: 13px; margin: 6px 0 12px; line-height: 1.4; }
+#dash .chartBox { height: 300px; }
+#dash .lead .chartBox { height: 380px; }
+#dash canvas { width: 100% !important; height: 100% !important; }
+#dash .icon-btn { width: 26px; height: 26px; border-radius: 8px; background: rgba(255,255,255,.06); border: 1px solid var(--line); color: var(--muted); cursor: pointer; font-size: 13px; }
+#dash details.more { margin-top: 8px; }
+#dash details.more > summary { list-style: none; cursor: pointer; padding: 14px 18px; border-radius: 16px; border: 1px solid var(--line); background: rgba(255,255,255,.04); color: #e2e8f0; font-weight: 700; font-size: 15px; margin-bottom: 16px; }
+#dash details.more > summary::-webkit-details-marker { display: none; }
+#dash details.more > summary::before { content: '▸ '; color: var(--muted); }
+#dash details.more[open] > summary::before { content: '▾ '; }
+#dash .grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px; }
+#dash .grid .card { margin-bottom: 0; }
+#dash .subhead { color: var(--muted); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; margin: 22px 4px 10px; }
+#dash .loading { padding: 50px 20px; text-align: center; color: var(--muted); }
+#dash .error { color: #fde68a; background: rgba(245,158,11,.12); border: 1px solid rgba(245,158,11,.4); padding: 16px; border-radius: 14px; }
+#dash .modal { position: fixed; inset: 0; background: rgba(5,8,22,.97); display: none; flex-direction: column; z-index: 9999; }
+#dash .modal.open { display: flex; }
+#dash .modal-header { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+#dash .modal-title { font-size: 16px; font-weight: 700; }
+#dash .modal-header button { background: rgba(255,255,255,.08); border: 1px solid var(--line); color: var(--text); padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; margin-left: 6px; }
+#dash .modal-body { flex: 1; padding: 14px; display: flex; flex-direction: column; min-height: 0; }
+#dash .modal-caption { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+#dash .modal-canvas-wrap { flex: 1; min-height: 0; position: relative; }
+#dash .info-modal { position: fixed; inset: 0; background: rgba(5,8,22,.92); display: none; align-items: center; justify-content: center; z-index: 10000; padding: 20px; }
+#dash .info-modal.open { display: flex; }
+#dash .info-box { background: var(--panel-strong); border: 1px solid var(--line-strong); border-radius: 18px; padding: 22px; max-width: 540px; width: 100%; max-height: 90vh; overflow-y: auto; }
+#dash .info-box h3 { margin: 0 0 10px; }
+#dash .info-box p, #dash .info-box li { color: #cbd5e1; line-height: 1.6; font-size: 14px; }
+#dash .info-box .formula { background: rgba(0,0,0,.3); border: 1px solid var(--line); border-radius: 10px; padding: 12px; font-family: ui-monospace, Menlo, monospace; font-size: 12px; white-space: pre; overflow-x: auto; color: #e0f2fe; }
+#dash .info-close { width: 100%; margin-top: 14px; background: rgba(255,255,255,.08); border: 1px solid var(--line); color: var(--text); padding: 12px; border-radius: 12px; font-weight: 600; cursor: pointer; }
+@media (max-width: 860px) {
+  #dash .wrap { padding: 12px; }
+  #dash .hero { display: block; }
+  #dash .pill { display: inline-block; margin-top: 8px; }
+  #dash .kpis { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  #dash .kpi .value { font-size: 24px; }
+  #dash .grid { grid-template-columns: 1fr; }
+  #dash .chartBox { height: 260px; }
+  #dash .lead .chartBox { height: 320px; }
+}
+#dash { display: none; color: var(--text); min-height: 80vh; font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; background: radial-gradient(ellipse at top left, #1e293b 0%, transparent 50%), var(--bg); }
+#dash.on { display: block; }
+#dash .hero { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+#dash .pill { margin-top: 0; cursor: pointer; }
+#dash .pill.old { color: var(--stale); border-color: rgba(245,158,11,.55); }
