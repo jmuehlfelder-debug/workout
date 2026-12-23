@@ -2,7 +2,8 @@
    project "Workout Logger" (repo pgp-rental-system, apps-script/workout-logger/Dashboard.js). */
 window.Dash = (function () {
 // Colorblind-safe palette: blue / orange / purple / yellow / cyan. No red-green pairs.
-const C = { blue:'#38bdf8', orange:'#fb923c', purple:'#c084fc', yellow:'#facc15', cyan:'#67e8f9', magenta:'#f472b6', amber:'#fbbf24', slate:'#94a3b8' };
+const C = { blue:'#38bdf8', orange:'#fb923c', purple:'#c084fc', yellow:'#facc15', cyan:'#67e8f9', magenta:'#f472b6', amber:'#fbbf24', slate:'#94a3b8',
+  deepBlue:'#3b82f6', deepOrange:'#ea6a12', white:'#f1f5f9' };
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
 let DATA = null, chartConfigs = {}, modalChart = null, moreBuilt = false, charts = [], shown = false;
@@ -13,11 +14,26 @@ function fmt(v, d){ return n(v) === null ? '—' : Number(v).toLocaleString(unde
 function avg(a){ const x = a.filter(v => n(v) !== null); return x.length ? x.reduce((s,v)=>s+v,0)/x.length : null; }
 function dayNum(key){ const p = key.split('-').map(Number); return Math.round(Date.UTC(p[0], p[1]-1, p[2]) / 86400000); }
 function dayLabel(x, withYear){ const d = new Date(x * 86400000); return MONTHS[d.getUTCMonth()] + ' ' + d.getUTCDate() + (withYear ? ', ' + d.getUTCFullYear() : ''); }
+function monthStarts(min, max){
+  const out = [], d = new Date(min * 86400000);
+  for (let y = d.getUTCFullYear(), m = d.getUTCMonth(); ; m++) {
+    const x = Math.round(Date.UTC(y, m, 1) / 86400000);
+    if (x > max) break;
+    if (x >= min) out.push(x);
+  }
+  const step = Math.ceil(out.length / 6);
+  return out.filter((_, i) => (out.length - 1 - i) % step === 0);
+}
 function tickLabel(x){ const d = new Date(x * 86400000); return MONTHS[d.getUTCMonth()] + " '" + String(d.getUTCFullYear()).slice(2); }
 
 /** Points {x,y} for rows where key has a value. Missing rows are simply absent. */
 function pts(rows, key, extra){
   return rows.filter(r => n(r[key]) !== null).map(r => Object.assign({ x: dayNum(r.date), y: r[key] }, extra ? extra(r) : {}));
+}
+/** Axis range covering every week, so the scale stays put while swiping. */
+function fixedRange(rows, keys, step){
+  const v = rows.flatMap(r => keys.map(k => n(r[k]))).filter(x => x !== null);
+  return v.length ? { min: Math.floor(Math.min(...v) / step) * step, max: Math.ceil(Math.max(...v) / step) * step } : {};
 }
 function ptsFromArray(rows, arr){
   return rows.map((r,i) => ({ x: dayNum(r.date), y: arr[i] })).filter(p => n(p.y) !== null);
@@ -32,7 +48,7 @@ function line(label, data, color, o){
   return {
     type: 'line', label, data, borderColor: color, backgroundColor: color + '33',
     yAxisID: o.y || 'y', borderWidth: o.width || 2.5, tension: 0.3,
-    pointRadius: o.points ? 3 : 0, pointBackgroundColor: color, pointHoverRadius: 6, pointHitRadius: 18,
+    pointRadius: o.points ? 3 : o.shape ? 4 : 0, pointStyle: o.shape || 'circle', pointBackgroundColor: color, pointHoverRadius: 6, pointHitRadius: 18,
     borderDash: o.dash || [], fill: false,
     spanGaps: o.maxGapDays || 10, isGoal: !!o.goal, order: o.goal ? 9 : 1
   };
@@ -55,7 +71,8 @@ function options(o, isModal){
   }, extra || {});
   const scales = {
     x: {
-      type: 'linear', min: o.xmin, max: o.xmax,
+      type: 'linear', min: o.recentDays ? Math.max(o.xmin, o.xmax - o.recentDays) : o.xmin, max: o.xmax,
+      afterBuildTicks: o.recentDays ? s => { s.ticks = monthStarts(s.min, s.max).map(value => ({ value })); } : undefined,
       ticks: { color: '#94a3b8', font: { size: fs }, maxTicksLimit: isModal ? 10 : 7, callback: v => tickLabel(v) },
       grid: { color: 'rgba(255,255,255,.04)' }
     },
@@ -77,14 +94,17 @@ function options(o, isModal){
         }
       },
       zoom: isModal ? {
-        pan: { enabled: true, mode: 'x' },
+        pan: { enabled: true, mode: 'x', onPanComplete: o.recentDays ? hideTooltip : undefined },
         zoom: { wheel: { enabled: true }, pinch: { enabled: true }, mode: 'x' },
-        limits: { x: { min: 'original', max: 'original' } }
+        limits: { x: o.recentDays ? { min: o.xmin, max: o.xmax, minRange: 28 } : { min: 'original', max: 'original' } }
       } : { zoom: { wheel: { enabled: false }, pinch: { enabled: false } }, pan: { enabled: false } }
     },
     scales
   };
 }
+
+/** After a swipe the last tapped week may be off screen, so its box goes away. */
+function hideTooltip(ctx){ ctx.chart.setActiveElements([]); ctx.chart.tooltip.setActiveElements([], { x: 0, y: 0 }); ctx.chart.update('none'); }
 
 function makeChart(canvasId, datasets, o, isModal){
   const el = document.getElementById(canvasId);
@@ -170,7 +190,7 @@ function render(data){
       <div class="subhead">Body, food, sleep, training</div>
       <div class="grid">
         ${card('bfTape', 'Body Fat (tape estimate)', 'US Navy formula from abdomen, neck and height. Goal 15%. Replaces Renpho body fat.', '', 'bfTape')}
-        ${card('nutrition', 'Calories & Macros', 'Weekly average of logged days. Calories left, grams right.')}
+        ${card('nutrition', 'Calories & Macros', 'Last 3 months, weekly average of logged days. Calories left, grams right. Tap to open and swipe back to older weeks.')}
         ${card('sleep', 'Sleep Score', 'Weekly average Oura sleep score.')}
         ${card('training', 'Training', 'Days trained per week (bars) and weekly volume (line).')}
         ${card('last30', 'Last 30 Days', 'Daily calories, sleep score and training volume. Empty days are days with no data.')}
@@ -257,13 +277,15 @@ function buildConfigs(){
 
     nutrition: {
       title: 'Calories & Macros',
-      caption: 'Weekly average of logged days. Calories left axis, grams right axis.',
+      caption: 'Weekly averages. Calories left axis, grams right axis. Swipe right for older weeks, pinch to see more at once. Reset returns to the last 3 months.',
       build: (id, m) => makeChart(id, [
-        line('Calories', pts(weekly, 'calories'), C.yellow, { width: 3 }),
-        line('Protein (g)', pts(weekly, 'protein'), C.blue, { y: 'y1' }),
-        line('Fat (g)', pts(weekly, 'fat'), C.orange, { y: 'y1' }),
-        line('Carbs (g)', pts(weekly, 'carbs'), C.purple, { y: 'y1' })
-      ], Object.assign({ yTitle: 'kcal', y1Title: 'grams', digits: 0 }, W), m)
+        // Told apart by brightness, marker shape and dashes as well as color.
+        line('Calories', pts(weekly, 'calories'), C.yellow, { width: 3.5 }),
+        line('Protein (g)', pts(weekly, 'protein'), C.deepBlue, { y: 'y1', shape: 'circle' }),
+        line('Fat (g)', pts(weekly, 'fat'), C.deepOrange, { y: 'y1', shape: 'rect' }),
+        line('Carbs (g)', pts(weekly, 'carbs'), C.white, { y: 'y1', shape: 'triangle', dash: [5,4] })
+      ], Object.assign({ yTitle: 'kcal', y1Title: 'grams', recentDays: 91,
+        yExtra: fixedRange(weekly, ['calories'], 200), y1Extra: fixedRange(weekly, ['protein', 'fat', 'carbs'], 20), digits: 0 }, W), m)
     },
 
     sleep: {
