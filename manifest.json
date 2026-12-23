@@ -1,6 +1,6 @@
 {
-  "name": "Workout Log",
-  "short_name": "Workout",
+  "name": "Health",
+  "short_name": "Health",
   "start_url": "/workout/",
   "scope": "/workout/",
   "display": "standalone",
